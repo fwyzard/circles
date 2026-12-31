@@ -128,6 +128,40 @@ adding it permanently to the web server.
 
 The metric, grouping and colour style can be changed directly on the web page.
 
+## Group selection
+
+Each JSON file in [`web/groups/`](web/groups/) defines a grouping in the
+"Groups" drop-down box. The file is a JSON object of `"key": "group"` pairs.
+For example, [`hlt.json`](web/groups/hlt.json) includes the following rules.
+
+```json
+{
+  "BooleanProducer|*@cuda": "HLT|GPU",
+  "TrackProducer|hltIter?L3Muon*": "Muons",
+  "TrackProducer|": "Tracking"
+}
+```
+
+The key has the form `[type|]label`. Both fields must match the module.
+Each can be empty (match anything), a literal string (match exactly) or a
+glob pattern, where `*` matches zero or more characters and `?` matches one
+character. Omitting the type is equivalent to leaving it empty.
+
+  - `"label"` and `"|label"` match any type with the exact label `label`.
+  - `"type|"` and `"type|*"` match any label for the exact type `type`.
+  - `"type|label"` matches the exact type `type` and label `label`.
+
+The first matching key determines the group, so put more specific rules
+before general ones, as in the two `TrackProducer` rules above.
+
+The value has the form `group[|subgroup ...]`, with a top-level group followed
+by any number of nested subgroups separated by `|`. In the example,
+`BooleanProducer` modules with labels ending in `@cuda` belong to the `GPU`
+subgroup of `HLT`.
+
+For `hlt*.json`, the repository checks require a `|` in every key and a
+top-level group listed in [`web/colours/default.json`](web/colours/default.json).
+
 
 # Working with JSON files
 
